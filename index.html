@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSpace Disk Space Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <div class="logo-text">
+                    <h1>AeroSpace</h1>
+                    <span>Disk Analyzer & Cleanup</span>
+                </div>
+            </div>
+            
+            <!-- Global Drive Capacity Bar -->
+            <div class="header-drive-status" id="headerDriveStatus">
+                <div class="drive-info">
+                    <span class="drive-label">C:\ Capacity</span>
+                    <span class="drive-stats-text" id="driveStatsText">Loading...</span>
+                </div>
+                <div class="drive-progress-track">
+                    <div class="drive-progress-bar" id="driveProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Workspace -->
+        <main class="dashboard-workspace">
+            
+            <!-- Left Sidebar Controls -->
+            <aside class="sidebar-controls">
+                <div class="panel-card glass">
+                    <h2 class="panel-title">Scan Configuration</h2>
+                    <div class="control-group">
+                        <label for="scanPath">Target Folder / Drive</label>
+                        <div class="path-input-wrapper">
+                            <input type="text" id="scanPath" value="C:\" placeholder="e.g. C:\">
+                            <button id="btnBrowse" class="btn-secondary" title="Reset to root C:\">
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="excludePaths">Exclude Paths (comma separated)</label>
+                        <textarea id="excludePaths" rows="2" placeholder="e.g. C:\Windows, C:\$Recycle.Bin"></textarea>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="btnStartScan" class="btn-primary">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                            Start Analysis
+                        </button>
+                        <button id="btnCancelScan" class="btn-danger" disabled>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="6" height="6"></rect><circle cx="12" cy="12" r="10"></circle></svg>
+                            Cancel Scan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scan Progress Meter -->
+                <div class="panel-card glass" id="progressCard">
+                    <h2 class="panel-title">Analysis Progress</h2>
+                    <div class="progress-details">
+                        <div class="progress-status-badge idle" id="statusBadge">Idle</div>
+                        
+                        <div class="progress-metric">
+                            <span class="metric-label">Elapsed Time:</span>
+                            <span class="metric-value" id="elapsedTime">0s</span>
+                        </div>
+                        
+                        <div class="progress-metric">
+                            <span class="metric-label">Folders Scanned:</span>
+                            <span class="metric-value" id="foldersScanned">0</span>
+                        </div>
+
+                        <div class="progress-metric">
+                            <span class="metric-label">Files Counted:</span>
+                            <span class="metric-value" id="filesScanned">0</span>
+                        </div>
+
+                        <div class="progress-metric">
+                            <span class="metric-label">Total Size Analyzed:</span>
+                            <span class="metric-value highlight" id="totalSizeScanned">0 Bytes</span>
+                        </div>
+                        
+                        <div class="progress-metric">
+                            <span class="metric-label">Permissions Skipped:</span>
+                            <span class="metric-value" id="skippedFolders">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="current-scanning-folder" id="currentFolderContainer">
+                        <label>Current Path:</label>
+                        <div class="current-path-scroll" id="currentFolderPath">-</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Side Dashboard Results -->
+            <section class="results-viewer">
+                
+                <!-- Navigation Tabs -->
+                <div class="tabs-navigation glass">
+                    <button class="tab-btn active" data-tab="tabTree">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        Folder Explorer
+                    </button>
+                    <button class="tab-btn" data-tab="tabTreemap">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                        Visual Treemap
+                    </button>
+                    <button class="tab-btn" data-tab="tabFiles">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        Largest Files
+                    </button>
+                    <button class="tab-btn" data-tab="tabCleanup">
+                        <svg class="icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Quick Cleanup
+                    </button>
+                </div>
+
+                <!-- Tabs Content Panels -->
+                <div class="tabs-content">
+                    
+                    <!-- 1. Folder Tree View -->
+                    <div class="tab-panel active" id="tabTree">
+                        <div class="panel-header-actions">
+                            <div class="current-explorer-breadcrumbs" id="treeBreadcrumbs">
+                                <span>Root:</span> <strong id="breadcrumbsRoot">-</strong>
+                            </div>
+                            <span class="hint-label">Double-click a folder to drill down, click arrow to expand</span>
+                        </div>
+                        <div class="explorer-table-container glass">
+                            <table class="explorer-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 55%;">Folder Name</th>
+                                        <th style="width: 15%; text-align: right;">Size</th>
+                                        <th style="width: 15%; text-align: center;">% of Parent</th>
+                                        <th style="width: 15%; text-align: center;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="explorerTreeBody">
+                                    <tr>
+                                        <td colspan="4" class="table-empty-state">
+                                            Start analysis to view directory tree.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 2. Visual Treemap -->
+                    <div class="tab-panel" id="tabTreemap">
+                        <div class="panel-header-actions">
+                            <h3>Disk Space Consumption Map</h3>
+                            <button id="btnZoomOutTreemap" class="btn-secondary btn-sm" disabled>
+                                Zoom Out
+                            </button>
+                        </div>
+                        <div class="treemap-outer glass">
+                            <div id="treemapContainer" class="treemap-grid">
+                                <div class="table-empty-state">
+                                    Analyze your drive to render the space map.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="treemap-legend">
+                            <span class="legend-item"><span class="legend-color size-huge"></span> Huge (>10GB)</span>
+                            <span class="legend-item"><span class="legend-color size-large"></span> Large (1GB - 10GB)</span>
+                            <span class="legend-item"><span class="legend-color size-medium"></span> Medium (100MB - 1GB)</span>
+                            <span class="legend-item"><span class="legend-color size-small"></span> Small (<100MB)</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Largest Files -->
+                    <div class="tab-panel" id="tabFiles">
+                        <div class="panel-header-actions">
+                            <h3>Top 50 Largest Files on Disk</h3>
+                            <div class="search-box">
+                                <input type="text" id="fileSearch" placeholder="Filter files by name...">
+                            </div>
+                        </div>
+                        <div class="explorer-table-container glass">
+                            <table class="explorer-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40%;">File Name</th>
+                                        <th style="width: 15%; text-align: right;">Size</th>
+                                        <th style="width: 33%;">Full Directory Path</th>
+                                        <th style="width: 12%; text-align: center;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="largestFilesBody">
+                                    <tr>
+                                        <td colspan="4" class="table-empty-state">
+                                            Start analysis to view largest files.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 4. Quick Cleanup -->
+                    <div class="tab-panel" id="tabCleanup">
+                        <div class="cleanup-intro">
+                            <h3>Safe System Cleanups</h3>
+                            <p>Safely free up disk space by cleaning unnecessary temporary caches and system logs. These folders can be cleared without affecting applications.</p>
+                        </div>
+                        <div class="cleanup-grid" id="cleanupGrid">
+                            <!-- Dynamically loaded cards -->
+                            <div class="cleanup-card glass loader-card">
+                                <p>Checking storage items...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="cleanup-log-panel glass">
+                            <h4>Cleanup Log</h4>
+                            <div class="cleanup-logs" id="cleanupLogs">
+                                <p class="log-entry system">Ready. Select "Clean" above to begin.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+        
+        <!-- Confirmation Modal -->
+        <div class="modal-overlay" id="confirmModal">
+            <div class="modal-card glass">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Confirm Action</h3>
+                    <button class="modal-close-x" id="btnModalClose">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">Are you sure you want to perform this action?</p>
+                    <p class="modal-warning-text" id="modalWarningText"></p>
+                </div>
+                <div class="modal-footer">
+                    <button id="btnModalCancel" class="btn-secondary">Cancel</button>
+                    <button id="btnModalConfirm" class="btn-danger">Confirm Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
